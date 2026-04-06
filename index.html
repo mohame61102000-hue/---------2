@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>سيستم كاشير محل لحوم</title>
+  <style>
+    body {
+      font-family: Tahoma, sans-serif;
+      background: #f8f8f8;
+      margin: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #b22222;
+    }
+    #header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    #header img {
+      max-width: 100px;
+      display: block;
+      margin: 0 auto 10px;
+    }
+    #header h2 {
+      margin: 5px 0;
+      color: #333;
+    }
+    #header p {
+      margin: 2px 0;
+      font-size: 14px;
+      color: #555;
+    }
+    #dateTime {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 14px;
+      color: #333;
+    }
+    #barcodeInput {
+      width: 100%;
+      padding: 10px;
+      font-size: 18px;
+      margin-bottom: 20px;
+      border: 2px solid #b22222;
+      border-radius: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #b22222;
+      color: #fff;
+    }
+    #total {
+      text-align: right;
+      font-size: 20px;
+      margin-top: 20px;
+      color: #333;
+    }
+    button {
+      background: #b22222;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #8b0000;
+    }
+
+    /* CSS خاص للطباعة */
+    @media print {
+      body {
+        background: #fff;
+      }
+      #barcodeInput, button {
+        display: none; /* إخفاء عناصر الإدخال والأزرار عند الطباعة */
+      }
+      h1 {
+        color: #000;
+      }
+      table {
+        font-size: 14px;
+      }
+      #total {
+        font-weight: bold;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- رأس الفاتورة -->
+  <div id="header">
+    <img src="logo.png" alt="شعار المحل">
+    <h2>محل اللحوم الفاخر</h2>
+    <p>العنوان: شارع التحرير - القاهرة</p>
+    <p>📞 01012345678</p>
+    <div id="dateTime"></div>
+  </div>
+
+  <h1>سيستم كاشير</h1>
+
+  <!-- إدخال الباركود -->
+  <input type="text" id="barcodeInput" placeholder="امسح الباركود هنا">
+
+  <!-- جدول الفاتورة -->
+  <table id="invoiceTable">
+    <thead>
+      <tr>
+        <th>المنتج</th>
+        <th>السعر</th>
+        <th>الكمية</th>
+        <th>الإجمالي</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- الإجمالي الكلي -->
+  <div id="total">الإجمالي: 0 جنيه</div>
+
+  <!-- زر الطباعة -->
+  <button onclick="window.print()">🖨️ طباعة الفاتورة</button>
+
+  <script>
+    // قاعدة بيانات المنتجات (باركود + اسم + سعر)
+    const products = [
+      { barcode: "111", name: "لحم بقري", price: 120 },
+      { barcode: "222", name: "لحم ضأن", price: 150 },
+      { barcode: "333", name: "كبدة", price: 90 },{ barcode: "444", name: "سجق", price: "300"}
+    ];
+
+    let invoice = [];
+
+    // عرض التاريخ والوقت الحالي
+    function updateDateTime() {
+      const now = new Date();
+      const options = { year: 'numeric', month: 'long', day: 'numeric',
+                        hour: '2-digit', minute: '2-digit', second: '2-digit' };
+      document.getElementById("dateTime").textContent = 
+        "📅 التاريخ والوقت: " + now.toLocaleDateString('ar-EG', options);
+    }
+    updateDateTime();
+
+    // عند إدخال الباركود
+    document.getElementById("barcodeInput").addEventListener("change", function() {
+      const code = this.value.trim();
+      const product = products.find(p => p.barcode === code);
+
+      if (product) {
+        addToInvoice(product);
+      } else {
+        alert("المنتج غير موجود");
+      }
+      this.value = ""; // تفريغ الحقل بعد الإدخال
+    });
+
+    // إضافة المنتج للفاتورة
+    function addToInvoice(product) {
+      const existing = invoice.find(item => item.barcode === product.barcode);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        invoice.push({ ...product, qty: 1 });
+      }
+      renderInvoice();
+    }
+
+    // عرض الفاتورة
+    function renderInvoice() {
+      const tbody = document.querySelector("#invoiceTable tbody");
+      tbody.innerHTML = "";
+      let total = 0;
+
+      invoice.forEach(item => {
+        const row = document.createElement("tr");
+        const subtotal = item.price * item.qty;
+        total += subtotal;
+
+        row.innerHTML = `
+          <td>${item.name}</td>
+          <td>${item.price} جنيه</td>
+          <td>${item.qty}</td>
+          <td>${subtotal} جنيه</td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      document.getElementById("total").textContent = "الإجمالي: " + total + " جنيه";
+    }
+  </script>
+</body>
+</html>
